@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Background: deep night indigo -->
+    <color name="bg">#0F1016</color>
+    <color name="surface">#191A24</color>
+    <color name="surface_high">#232533</color>
+    <color name="stroke">#2E3042</color>
+
+    <!-- Harmony gold (on) and discord violet (off) -->
+    <color name="gold">#F2D16B</color>
+    <color name="gold_deep">#C9962E</color>
+    <color name="saffron">#E8963A</color>
+    <color name="violet">#8E6BD8</color>
+
+    <!-- Text -->
+    <color name="text">#F4EFE3</color>
+    <color name="text_muted">#9C9AAD</color>
+    <color name="text_faint">#5E5D70</color>
+
+    <color name="icon_bg">#0F1016</color>
+</resources>
