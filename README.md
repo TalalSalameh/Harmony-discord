@@ -1,6 +1,6 @@
 # Harmony
 
-Harmony mimics the function of Discord Drover's "direct mode", but for android.
+Harmony mimics the function of [Discord Drover](https://github.com/hdrover/discord-drover)'s "direct mode", but for android.
 
 ## What it does
 - It runs a **local** VPN. Nothing goes to any VPN server.
@@ -10,7 +10,7 @@ Harmony mimics the function of Discord Drover's "direct mode", but for android.
 
 ## installation
 1. Go to releases
-2. Fine the latest version apk
+2. Find the latest version apk
 3. Install the apk
 
 No extra libraries. It's plain Java and Android, with minimum support for Android 8.0.
