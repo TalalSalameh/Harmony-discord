@@ -1,0 +1,42 @@
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']          # run whenever a tag starting with "v" is pushed
+
+permissions:
+  contents: write         # allowed to create releases
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4            # download your code
+
+      - uses: actions/setup-java@v4          # install Java 17
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4 # set up Gradle
+
+      - name: Decode keystore                # turn the base64 text back into harmony.jks
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > $RUNNER_TEMP/harmony.jks
+
+      - name: Build signed APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+        env:                                 # these are what build.gradle reads
+          KEYSTORE_PATH: ${{ runner.temp }}/harmony.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Rename APK
+        run: mv app/build/outputs/apk/release/app-release.apk Harmony-${{ github.ref_name }}.apk
+
+      - uses: softprops/action-gh-release@v2 # make the release and attach the APK
+        with:
+          files: Harmony-${{ github.ref_name }}.apk
+          generate_release_notes: true
