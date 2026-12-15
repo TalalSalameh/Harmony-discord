@@ -6,6 +6,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketTimeoutException;
+import java.security.SecureRandom;
 
 /** One UDP "connection" from Discord (local port -> server ip:port). */
 final class UdpFlow {
@@ -75,13 +76,32 @@ final class UdpFlow {
         }
     }
 
+    private static final SecureRandom RNG = new SecureRandom();
+
+    private void sendJunk(int len) throws IOException {
+        byte[] b = new byte[len];
+        RNG.nextBytes(b);
+        sock.send(new DatagramPacket(b, len));
+    }
+
     /** The Drover "direct mode" trick. */
     private void applyTrick() throws IOException {
         byte[] custom = engine.cfg.customPacket;
         if (custom != null && custom.length > 0) sock.send(new DatagramPacket(custom, custom.length));
-        sock.send(new DatagramPacket(new byte[]{0}, 1));
-        sock.send(new DatagramPacket(new byte[]{1}, 1));
-        engine.host.log("Voice connection to " + Packets.ipToString(dstIp) + ":" + dstPort + " - trick applied");
+        switch (engine.cfg.trickMode) {
+            case RANDOM:
+                for (int i = 0; i < 2; i++) sendJunk(4 + RNG.nextInt(13)); // 4..16 bytes
+                break;
+            case BURST:
+                for (int i = 0; i < 6; i++) sendJunk(1);
+                break;
+            default: // CLASSIC, the Drover way
+                sock.send(new DatagramPacket(new byte[]{0}, 1));
+                sock.send(new DatagramPacket(new byte[]{1}, 1));
+        }
+        engine.host.log("Voice connection to " + Packets.ipToString(dstIp) + ":" + dstPort
+                + " - trick applied (" + engine.cfg.trickMode.name().toLowerCase() + ")");
+        engine.host.onTrickApplied();
         if (engine.cfg.trickDelayMs > 0) Engine.sleepQuiet(engine.cfg.trickDelayMs);
     }
 

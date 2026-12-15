@@ -64,6 +64,13 @@ public class DroverVpnService extends VpnService implements EngineHost {
         Prefs prefs = new Prefs(this);
         cfg = new EngineConfig();
         cfg.trickEnabled = prefs.trick();
+        try {
+            cfg.trickMode = EngineConfig.TrickMode.valueOf(prefs.trickMode());
+        } catch (IllegalArgumentException e) {
+            cfg.trickMode = EngineConfig.TrickMode.CLASSIC;
+        }
+        cfg.trickDelayMs = prefs.trickDelay();
+        LogBuffer.add("Trick: " + cfg.trickMode.name().toLowerCase() + ", " + cfg.trickDelayMs + " ms wait");
         cfg.learnFromDns = prefs.learnDns();
         cfg.blockVoiceIpv6 = prefs.blockIpv6();
         try {
@@ -94,6 +101,7 @@ public class DroverVpnService extends VpnService implements EngineHost {
             return;
         }
         running = true;
+        HarmonyTileService.refresh(this);
         LogBuffer.add("Started. Routes: " + cfg.routes + ". Now open Discord and join a voice channel.");
     }
 
@@ -169,6 +177,7 @@ public class DroverVpnService extends VpnService implements EngineHost {
             }
             tun = null;
         }
+        HarmonyTileService.refresh(this);
         LogBuffer.add("Stopped.");
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();

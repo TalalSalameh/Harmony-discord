@@ -13,6 +13,15 @@ public final class EngineConfig {
 
     /** Do the Drover trick (send 0x00 and 0x01 before the 74-byte voice discovery packet). */
     public boolean trickEnabled = true;
+    /**
+     * Which junk packets to send before the voice packet:
+     * CLASSIC = 0x00 then 0x01 (exactly like Drover)
+     * RANDOM  = 2 packets of random bytes (4-16 bytes each)
+     * BURST   = 6 one-byte packets with random values
+     */
+    public enum TrickMode { CLASSIC, RANDOM, BURST }
+    public TrickMode trickMode = TrickMode.CLASSIC;
+
     /** Optional extra packet sent first (like drover-packet.bin). Empty = none. */
     public byte[] customPacket = new byte[0];
     /** Delay after the fake packets, in ms (Drover uses 50). */

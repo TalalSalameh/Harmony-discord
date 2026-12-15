@@ -17,6 +17,8 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private static final int REQ_VPN = 1;
     private static final int REQ_NOTIF = 2;
+    /** Set by the Quick Settings tile: start Harmony as soon as the screen opens. */
+    public static final String EXTRA_START = "start";
 
     private OrbView orb;
     private TextView status, subtitle, discordState;
@@ -48,6 +50,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(this, SettingsActivity.class)));
 
         refresh(false);
+        handleStartExtra(getIntent());
 
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -56,9 +59,23 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleStartExtra(intent);
+    }
+
+    private void handleStartExtra(Intent intent) {
+        if (intent != null && intent.getBooleanExtra(EXTRA_START, false)) {
+            intent.removeExtra(EXTRA_START); // only once, not again after rotating the screen
+            if (!DroverVpnService.running) startVpnFlow();
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         handler.post(refresher);
+        UpdateChecker.autoCheck(this);
     }
 
     @Override

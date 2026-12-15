@@ -4,3 +4,8 @@ local.properties
 .idea/
 *.iml
 captures/
+
+# signing keys and built APKs
+*.jks
+*.keystore
+app/release/

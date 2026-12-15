@@ -36,6 +36,14 @@ public final class Prefs {
     public boolean blockIpv6() { return sp.getBoolean("blockIpv6", true); }
     public void setBlockIpv6(boolean v) { sp.edit().putBoolean("blockIpv6", v).apply(); }
 
+    /** "CLASSIC", "RANDOM" or "BURST" (see EngineConfig.TrickMode). */
+    public String trickMode() { return sp.getString("trickMode", "CLASSIC"); }
+    public void setTrickMode(String v) { sp.edit().putString("trickMode", v).apply(); }
+
+    /** Wait after the junk packets, in ms. Drover uses 50. */
+    public int trickDelay() { return sp.getInt("trickDelay", 50); }
+    public void setTrickDelay(int v) { sp.edit().putInt("trickDelay", v).apply(); }
+
     public String customPacketHex() { return sp.getString("customHex", ""); }
     public void setCustomPacketHex(String v) { sp.edit().putString("customHex", v).apply(); }
 

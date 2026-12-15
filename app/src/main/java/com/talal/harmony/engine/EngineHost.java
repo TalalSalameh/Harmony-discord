@@ -19,4 +19,7 @@ public interface EngineHost {
     void onNewRoutes(List<Cidr> newRoutes);
 
     void log(String msg);
+
+    /** A voice connection got the trick. */
+    default void onTrickApplied() {}
 }
